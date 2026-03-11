@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="ca">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espai Professorat ACNA</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        acna: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+
+    <!-- Babel for JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Custom Hook to trigger Lucide Icons after render
+        function useLucideIcons(dependencies = []) {
+            useEffect(() => {
+                setTimeout(() => lucide.createIcons(), 0);
+            }, dependencies);
+        }
+
+        // --- COMPONENTS ---
+
+        function NavItem({ icon, label, active, onClick }) {
+            return (
+                <button
+                    onClick={onClick}
+                    className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors ${active ? 'bg-acna-600 text-white shadow-md' : 'text-slate-300 hover:bg-slate-800'}`}
+                >
+                    <i data-lucide={icon} className="w-5 h-5"></i>
+                    <span className="font-medium text-sm">{label}</span>
+                </button>
+            );
+        }
+
+        function Dashboard({ courses, onEditCourse, onPreviewCourse }) {
+            useLucideIcons([courses]);
+
+            return (
+                <div className="animate-fade-in max-w-6xl mx-auto">
+                    <header className="mb-8">
+                        <h2 className="text-3xl font-bold text-slate-800">El meu espai</h2>
+                        <p className="text-slate-500 mt-2">Resum dels teus cursos i gestió impartida.</p>
+                    </header>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center">
+                                <i data-lucide="book-open"></i>
+                            </div>
+                            <div>
+                                <div className="text-2xl font-bold text-slate-800">{courses.length}</div>
+                                <div className="text-sm text-slate-500 font-medium">Cursos realitzats</div>
+                            </div>
+                        </div>
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
+                                <i data-lucide="users"></i>
+                            </div>
+                            <div>
+                                <div className="text-2xl font-bold text-slate-800">
+                                    {courses.reduce((acc, course) => acc + (course.students?.length || 0), 0)}
+                                </div>
+                                <div className="text-sm text-slate-500 font-medium">Alumnes formats</div>
+                            </div>
+                        </div>
+                        <div className="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 flex items-center gap-4">
+                            <div className="w-12 h-12 rounded-xl bg-green-100 text-green-600 flex items-center justify-center">
+                                <i data-lucide="award"></i>
+                            </div>
+                            <div>
+                                <div className="text-2xl font-bold text-slate-800">
+                                    {courses.reduce((acc, course) => acc + (course.students?.length || 0), 0)}
+                                </div>
+                                <div className="text-sm text-slate-500 font-medium">Certificats emesos</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center">
+                            <h3 className="font-semibold text-lg text-slate-800">Llistat de Cursos Realitzats</h3>
+                        </div>
+                        {courses.length === 0 ? (
+                            <div className="p-12 text-center flex flex-col items-center">
+                                <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-400 mb-4">
+                                    <i data-lucide="inbox"></i>
+                                </div>
+                                <p className="text-slate-500 font-medium">Encara no has guardat cap curs.</p>
+                                <p className="text-slate-400 text-sm mt-1">Ves a l'apartat de "Certificats" per crear-ne un de nou.</p>
+                            </div>
+                        ) : (
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-50 border-b border-slate-100 text-sm font-medium text-slate-500">
+                                        <th className="px-6 py-3">Tipus</th>
+                                        <th className="px-6 py-3">Dates</th>
+                                        <th className="px-6 py-3">Lloc</th>
+                                        <th className="px-6 py-3">Alumnes</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {courses.map((course, idx) => (
+                                        <tr key={idx} className="border-b border-slate-50 last:border-none hover:bg-slate-50 transition-colors">
+                                            <td className="px-6 py-4 font-medium text-acna-700">{course.type}</td>
+                                            <td className="px-6 py-4 text-sm text-slate-600">{course.startDate} <span className="text-slate-400">fins</span> {course.endDate}</td>
+                                            <td className="px-6 py-4 text-sm text-slate-600">{course.locationGeneric} {course.locationSpecific}</td>
+                                            <td className="px-6 py-4 text-sm text-slate-600">
+                                                <span className="inline-flex items-center gap-1 bg-acna-50 text-acna-700 px-2 py-1 rounded text-xs font-semibold">
+                                                    <i data-lucide="users" className="w-3 h-3"></i>
+                                                    {course.students?.length || 0}
+                                                </span>
+                                            </td>
+                                            <td className="px-6 py-4 text-right">
+                                                <div className="flex justify-end gap-2">
+                                                    <button onClick={() => onEditCourse(course)} className="p-2 bg-slate-100 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors" title="Editar curs">
+                                                        <i data-lucide="edit-3" className="w-4 h-4"></i>
+                                                    </button>
+                                                    <button onClick={() => onPreviewCourse(course)} className="p-2 bg-acna-50 text-acna-700 rounded-lg hover:bg-acna-100 transition-colors" title="Previsualitzar certificat">
+                                                        <i data-lucide="file-check-2" className="w-4 h-4"></i>
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const COURSE_TYPES = [
+            { id: 'CAG1', name: 'CAG1', hasNotes: true, price: 50 },
+            { id: 'CAG2', name: 'CAG2', hasNotes: true, price: 50 },
+            { id: 'CAG3', name: 'CAG3', hasNotes: true, price: 50 },
+            { id: 'CAS', name: 'CAS', hasNotes: true, price: 50 },
+            { id: 'CAP', name: 'CAP', hasNotes: true, price: 50 },
+            { id: 'STA1', name: 'STA1', hasNotes: false, price: 30 },
+            { id: 'STA2', name: 'STA2', hasNotes: false, price: 30 }
+        ];
+
+        const LOCATIONS = [
+            "Pirineu català",
+            "Pirineu aragonès",
+            "Cordillera Cantàbrica",
+            "Sistema Central",
+            "Sierra Nevada"
+        ];
+
+        function Certificates({ onSave, initialData = null }) {
+            // Data Genèrica
+            const [courseType, setCourseType] = useState(initialData?.type || 'CAG1');
+            const [courseLanguage, setCourseLanguage] = useState(initialData?.courseLanguage || 'Català');
+            const [locationGeneric, setLocationGeneric] = useState(initialData?.locationGeneric || LOCATIONS[0]);
+            const [locationSpecific, setLocationSpecific] = useState(initialData?.locationSpecific || '');
+            const [startDate, setStartDate] = useState(initialData?.startDate || '');
+            const [endDate, setEndDate] = useState(initialData?.endDate || '');
+            const [trainers, setTrainers] = useState(initialData?.trainers || { t1: '', t2: '', t3: '' });
+
+            // Alumnes
+            const [students, setStudents] = useState(initialData?.students || [
+                { id: Date.now(), name: '', email: '', phone: '', member: '', gender: '', payment: 'Res', paymentAmount: '', grade: '', materialLanguage: '' }
+            ]);
+
+            const selectedCourseDef = COURSE_TYPES.find(c => c.id === courseType);
+            const needsGrades = selectedCourseDef ? selectedCourseDef.hasNotes : false;
+            const currentCoursePrice = selectedCourseDef ? selectedCourseDef.price : 0;
+            const nonMembers = students.filter(s => s.member === 'No');
+            const totalCost = nonMembers.length * currentCoursePrice;
+
+            useLucideIcons([students, startDate, endDate, courseType]);
+
+            const handleAddStudent = () => {
+                setStudents([...students, { id: Date.now(), name: '', email: '', phone: '', member: '', gender: '', payment: 'Res', paymentAmount: '', grade: '', materialLanguage: '' }]);
+            };
+            const handleUpdateStudent = (id, field, value) => {
+                setStudents(students.map(s => s.id === id ? { ...s, [field]: value } : s));
+            };
+            const handleRemoveStudent = (id) => {
+                setStudents(students.filter(s => s.id !== id));
+            };
+
+            const handleGenerateCertificates = () => {
+                // Validation basic
+                if (!trainers.t1 || !locationGeneric || !startDate || !endDate || !courseLanguage) {
+                    alert("Si us plau, omple formador principal, idioma, lloc genèric i dates d'inici i final.");
+                    return;
+                }
+
+                const invalidStudents = students.filter(s => !s.name || !s.email || !s.member || !s.materialLanguage);
+                if (invalidStudents.length > 0) {
+                    alert("Tots els alumnes han de tenir Nom complet, Correu electrònic, idioma del material i seleccionar si són Sòcia ACNA o no.");
+                    return;
+                }
+
+                const courseToSave = {
+                    id: initialData?.id || Date.now(),
+                    type: courseType,
+                    courseLanguage,
+                    locationGeneric,
+                    locationSpecific,
+                    startDate,
+                    endDate,
+                    trainers,
+                    students
+                };
+
+                alert(initialData ? `Curs actualitzat correctament.` : `Curs guardat per a ${courseToSave.students.length} alumnes.\nRecorda enviar el full de firmes i dades a formacio@acna.cat.`);
+                onSave(courseToSave);
+            };
+
+            return (
+                <div className="animate-fade-in max-w-7xl mx-auto pb-12">
+                    <header className="mb-8 flex flex-col md:flex-row gap-4 justify-between md:items-end">
+                        <div>
+                            <h2 className="text-3xl font-bold text-slate-800">Generador de Certificats</h2>
+                            <p className="text-slate-500 mt-2">Crea un curs, afegeix alumnes i envia certificats de forma automatitzada.</p>
+                        </div>
+                        <button
+                            onClick={handleGenerateCertificates}
+                            className="bg-acna-600 hover:bg-acna-700 text-white px-6 py-3 rounded-xl font-medium shadow-md hover:shadow-lg transition-all flex items-center gap-2 shrink-0"
+                        >
+                            <i data-lucide="send" className="w-5 h-5"></i>
+                            Generar i Guardar Curs → Envia a formacio@acna.cat
+                        </button>
+                    </header>
+
+                    {/* DADES GÈNERIQUES */}
+                    <section className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 mb-8">
+                        <div className="flex items-center gap-3 mb-6 border-b border-slate-100 pb-4">
+                            <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center">
+                                <i data-lucide="book-open" className="w-5 h-5"></i>
+                            </div>
+                            <h3 className="text-xl font-semibold text-slate-800">Dades Genèriques del Curs</h3>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {/* Tipus de curs */}
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Tipus de Curs <span className="text-red-500">*</span></label>
+                                <select
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 focus:border-acna-500 bg-slate-50 outline-none transition-all"
+                                    value={courseType} onChange={(e) => setCourseType(e.target.value)}
+                                >
+                                    {COURSE_TYPES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                </select>
+                            </div>
+
+                            {/* Idioma Curs */}
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Idioma del Curs <span className="text-red-500">*</span></label>
+                                <select
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 focus:border-acna-500 bg-white outline-none transition-all"
+                                    value={courseLanguage} onChange={(e) => setCourseLanguage(e.target.value)}
+                                >
+                                    <option value="Català">Català</option>
+                                    <option value="Castellà">Castellà</option>
+                                    <option value="Aranès">Aranès</option>
+                                    <option value="Francès">Francès</option>
+                                    <option value="Anglès">Anglès</option>
+                                </select>
+                            </div>
+
+                            {/* Llocs */}
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Lloc Genèric <span className="text-red-500">*</span></label>
+                                <select
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 focus:border-acna-500 bg-white outline-none transition-all"
+                                    value={locationGeneric} onChange={(e) => setLocationGeneric(e.target.value)}
+                                >
+                                    {LOCATIONS.map((loc, i) => <option key={i} value={loc}>{loc}</option>)}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Lloc Específic</label>
+                                <input type="text" placeholder="Ex: Refugi Saboredo" value={locationSpecific} onChange={(e) => setLocationSpecific(e.target.value)}
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 outline-none transition-all placeholder-slate-400" />
+                            </div>
+
+                            {/* Formadors */}
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Formador Principal <span className="text-red-500">*</span></label>
+                                <input type="text" placeholder="Nom complet" value={trainers.t1} onChange={(e) => setTrainers({ ...trainers, t1: e.target.value })}
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 outline-none transition-all placeholder-slate-400" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Segon Formador (Opcional)</label>
+                                <input type="text" placeholder="Nom complet" value={trainers.t2} onChange={(e) => setTrainers({ ...trainers, t2: e.target.value })}
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 outline-none transition-all placeholder-slate-400" />
+                            </div>
+                            <div>
+                                <label className="block text-sm font-semibold text-slate-700 mb-2">Tercer Formador (Opcional)</label>
+                                <input type="text" placeholder="Nom complet" value={trainers.t3} onChange={(e) => setTrainers({ ...trainers, t3: e.target.value })}
+                                    className="w-full border border-slate-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-acna-500 outline-none transition-all placeholder-slate-400" />
+                            </div>
+                        </div>
+
+                        {/* Dates Rang */}
+                        <div className="mt-6 border-t border-slate-100 pt-6">
+                            <label className="block text-sm font-semibold text-slate-700 mb-3">Dates del curs <span className="text-red-500">*</span></label>
+                            <div className="flex gap-4 items-center">
+                                <div className="flex-1 max-w-[200px]">
+                                    <label className="text-xs text-slate-500 mb-1 block">Inici</label>
+                                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full border border-slate-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-acna-500 transition-all text-slate-700" />
+                                </div>
+                                <div className="text-slate-400 font-bold mt-4">-</div>
+                                <div className="flex-1 max-w-[200px]">
+                                    <label className="text-xs text-slate-500 mb-1 block">Final</label>
+                                    <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full border border-slate-300 rounded-lg px-4 py-2.5 outline-none focus:ring-2 focus:ring-acna-500 transition-all text-slate-700" />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* ALUMNES */}
+                    <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div className="px-6 md:px-8 py-6 border-b border-slate-100 bg-slate-50 flex flex-col md:flex-row justify-between md:items-center gap-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center">
+                                    <i data-lucide="users" className="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 className="text-xl font-semibold text-slate-800">Dades Específiques (Alumnes)</h3>
+                                    <p className="text-sm text-slate-500 mt-0.5">Llistat de participants pel curs tipus <strong>{selectedCourseDef.name}</strong></p>
+                                </div>
+                            </div>
+                            <button onClick={handleAddStudent} className="text-sm flex items-center justify-center gap-1.5 bg-white border border-slate-300 text-slate-700 font-medium hover:bg-slate-50 transition-colors px-5 py-2.5 rounded-lg shadow-sm">
+                                <i data-lucide="user-plus" className="w-4 h-4"></i>
+                                Afegir Alumne
+                            </button>
+                        </div>
+
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse min-w-[1000px]">
+                                <thead>
+                                    <tr className="bg-white border-b border-slate-200 text-xs uppercase tracking-wider font-bold text-slate-500 text-left">
+                                        <th className="px-6 py-4 w-[22%]">Nom i Cognoms</th>
+                                        <th className="px-6 py-4 w-[20%]">Contacte</th>
+                                        <th className="px-6 py-4 w-[15%]">Perfil</th>
+                                        <th className="px-6 py-4 w-[20%]">Pagament</th>
+                                        {needsGrades && <th className="px-6 py-4 w-[13%]">Avaluació</th>}
+                                        <th className="px-6 py-4 w-[10%] text-right bg-slate-50/50"></th>
+                                    </tr>
+                                </thead>
+                                <tbody className="bg-slate-50/25">
+                                    {students.map((stu) => (
+                                        <tr key={stu.id} className="border-b border-slate-100 last:border-none hover:bg-white transition-colors group">
+                                            {/* Column: Noms */}
+                                            <td className="px-6 py-4 align-top">
+                                                <input type="text" placeholder="Nom complet..." value={stu.name} onChange={(e) => handleUpdateStudent(stu.id, 'name', e.target.value)}
+                                                    className="w-full bg-transparent py-2 px-3 focus:ring-2 focus:ring-acna-500 rounded-lg placeholder-slate-400 text-slate-800 font-semibold outline-none border border-slate-200 transition-colors bg-white" />
+                                            </td>
+
+                                            {/* Column: Contacte */}
+                                            <td className="px-6 py-4 align-top space-y-2">
+                                                <div className="relative">
+                                                    <i data-lucide="mail" className="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                                                    <input type="email" placeholder="Correu electrònic" value={stu.email} onChange={(e) => handleUpdateStudent(stu.id, 'email', e.target.value)}
+                                                        className="w-full bg-white py-2 pl-9 pr-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-acna-500 placeholder-slate-400 text-sm text-slate-700 outline-none transition-colors" />
+                                                </div>
+                                                <div className="relative">
+                                                    <i data-lucide="phone" className="w-4 h-4 absolute left-3 top-2.5 text-slate-400"></i>
+                                                    <input type="tel" placeholder="Mòbil (Opcional)" value={stu.phone} onChange={(e) => handleUpdateStudent(stu.id, 'phone', e.target.value)}
+                                                        className="w-full bg-white py-2 pl-9 pr-3 rounded-lg border border-slate-200 focus:ring-2 focus:ring-acna-500 placeholder-slate-400 text-sm text-slate-700 outline-none transition-colors" />
+                                                </div>
+                                            </td>
+
+                                            {/* Column: Perfil */}
+                                            <td className="px-6 py-4 align-top space-y-3 pt-5">
+                                                <select required value={stu.member} onChange={(e) => handleUpdateStudent(stu.id, 'member', e.target.value)}
+                                                    className={`w-full text-sm border font-medium rounded-lg px-2 py-2 text-slate-700 bg-white outline-none focus:border-acna-500 focus:ring-1 focus:ring-acna-500 ${!stu.member ? 'border-red-300 bg-red-50 text-red-700' : 'border-slate-200'}`}>
+                                                    <option value="" disabled>Sòcia ACNA?</option>
+                                                    <option value="Sí (Avanç curs)">Ja era Sòcia</option>
+                                                    <option value="Sí (Derivat curs)">Sòcia pel curs</option>
+                                                    <option value="No">No és Sòcia</option>
+                                                </select>
+                                                <select value={stu.gender} onChange={(e) => handleUpdateStudent(stu.id, 'gender', e.target.value)}
+                                                    className="w-full text-sm border border-slate-200 rounded-lg px-2 py-2 text-slate-700 bg-white outline-none focus:border-acna-500 focus:ring-1 focus:ring-acna-500">
+                                                    <option value="" disabled>Selecciona gènere</option>
+                                                    <option value="Dona">Dona</option>
+                                                    <option value="Home">Home</option>
+                                                    <option value="Altres">Altres</option>
+                                                </select>
+                                                <select required value={stu.materialLanguage} onChange={(e) => handleUpdateStudent(stu.id, 'materialLanguage', e.target.value)}
+                                                    className={`w-full text-sm border font-medium rounded-lg px-2 py-2 text-slate-700 bg-white outline-none focus:border-acna-500 focus:ring-1 focus:ring-acna-500 ${!stu.materialLanguage ? 'border-red-300 bg-red-50 text-red-700' : 'border-slate-200'}`}>
+                                                    <option value="" disabled>Idioma Manual</option>
+                                                    <option value="Català">Català</option>
+                                                    <option value="Castellà">Castellà</option>
+                                                </select>
+                                            </td>
+
+                                            {/* Column: Pagament */}
+                                            <td className="px-6 py-4 align-top space-y-2">
+                                                <select value={stu.payment} onChange={(e) => handleUpdateStudent(stu.id, 'payment', e.target.value)}
+                                                    className={`w-full text-sm border rounded-lg px-3 py-2 outline-none font-medium transition-colors ${stu.payment === 'Tot' ? 'bg-green-50 text-green-700 border-green-200 focus:border-green-500' : stu.payment === 'Res' ? 'bg-white text-slate-600 border-slate-200 focus:border-slate-400' : 'bg-orange-50 text-orange-700 border-orange-200 focus:border-orange-500'}`}>
+                                                    <option value="Tot">Pagament complet (Tot)</option>
+                                                    <option value="Part">Pagament parcial</option>
+                                                    <option value="Res">Res apagat</option>
+                                                </select>
+                                                {stu.payment === 'Part' && (
+                                                    <div className="relative animate-fade-in tooltip-arrow">
+                                                        <input type="number" placeholder="Import abonat" value={stu.paymentAmount} onChange={(e) => handleUpdateStudent(stu.id, 'paymentAmount', e.target.value)}
+                                                            className="w-full border border-orange-200 bg-white rounded-lg pl-3 pr-8 py-2 text-sm outline-none focus:border-orange-500 text-slate-700" />
+                                                        <span className="absolute right-3 top-2 text-slate-400 font-medium">€</span>
+                                                    </div>
+                                                )}
+                                            </td>
+
+                                            {/* Column: Nota */}
+                                            {needsGrades && (
+                                                <td className="px-6 py-4 align-top pt-5">
+                                                    <div className="relative w-20">
+                                                        <input type="number" placeholder="0-10" min="0" max="10" step="0.1" value={stu.grade} onChange={(e) => handleUpdateStudent(stu.id, 'grade', e.target.value)}
+                                                            className="w-full border border-slate-200 bg-white rounded-lg px-3 py-2 text-center outline-none focus:border-acna-500 focus:ring-1 focus:ring-acna-500 font-bold text-slate-700" />
+                                                    </div>
+                                                </td>
+                                            )}
+
+                                            {/* Column: Accions */}
+                                            <td className="px-6 py-4 align-middle text-right bg-slate-50/50">
+                                                <button onClick={() => handleRemoveStudent(stu.id)} className="text-slate-400 hover:text-red-600 p-2.5 rounded-lg hover:bg-white border border-transparent hover:border-red-100 hover:shadow-sm transition-all" title="Eliminar alumne">
+                                                    <i data-lucide="trash-2" className="w-5 h-5"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                            {students.length === 0 && (
+                                <div className="text-center py-12 text-slate-500 text-sm flex flex-col items-center">
+                                    <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                                        <i data-lucide="user-x" className="w-6 h-6"></i>
+                                    </div>
+                                    <p className="font-medium text-slate-600">Aquesta taula està buida.</p>
+                                    <p className="text-slate-400 mt-1">Fes clic a "Afegir Alumne" per començar a introduir dades.</p>
+                                </div>
+                            )}
+                        </div>
+
+                        {nonMembers.length > 0 && (
+                            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div className="text-sm bg-blue-50 text-blue-800 px-4 py-3 rounded-xl border border-blue-200 shadow-sm flex items-start sm:items-center gap-3 w-max">
+                                    <div className="bg-blue-100 p-2 rounded-lg text-blue-600"><i data-lucide="credit-card" className="w-5 h-5"></i></div>
+                                    <div>
+                                        <div className="font-semibold mb-0.5 text-blue-900">Compte d'ingressos per no sòcies (Certificats)</div>
+                                        <div className="font-mono text-base font-bold tracking-wide">ES12 3456 7890 1234 5678 9012</div>
+                                    </div>
+                                </div>
+                                <div className="text-right">
+                                    <div className="text-sm text-slate-500 mb-1 font-medium">No sòcies: <span className="text-slate-700 font-bold">{nonMembers.length}</span> alumnes x {currentCoursePrice}€</div>
+                                    <div className="text-xl font-bold text-slate-800">Total a Ingressar: <span className="text-acna-700">{totalCost}€</span></div>
+                                </div>
+                            </div>
+                        )}
+
+                    </section>
+                </div>
+            );
+        }
+
+        // ACNA Logo component — uses the real logo.png by default
+        // customSrc overrides (from LogoSettings upload)
+        function AcnaLogo({ size = 72, darkBg = false, customSrc = null }) {
+            const src = customSrc || 'logo.png';
+            return (
+                <img
+                    src={src}
+                    alt="Logo ACNA"
+                    style={{
+                        width: size,
+                        height: size,
+                        objectFit: 'contain',
+                        display: 'block'
+                    }}
+                />
+            );
+        }
+
+        // Logo Settings component
+        function LogoSettings({ logoDataUrl, onLogoChange }) {
+            useLucideIcons([logoDataUrl]);
+            const handleFile = (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => onLogoChange(ev.target.result);
+                reader.readAsDataURL(file);
+            };
+            return (
+                <div className="animate-fade-in max-w-2xl mx-auto pb-12">
+                    <header className="mb-8">
+                        <h2 className="text-3xl font-bold text-slate-800">Logotip i Imatge</h2>
+                        <p className="text-slate-500 mt-2">Puja el logotip oficial per fer-lo servir als certificats generats.</p>
+                    </header>
+                    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
+                        <div className="flex flex-col md:flex-row gap-10 items-start">
+                            {/* Preview area */}
+                            <div className="flex flex-col items-center gap-4">
+                                <div className="w-40 h-40 rounded-2xl bg-slate-900 flex items-center justify-center border-4 border-slate-800 shadow-xl overflow-hidden">
+                                    <AcnaLogo size={100} darkBg={true} customSrc={logoDataUrl || null} />
+                                </div>
+                                <span className="text-xs text-slate-400 font-medium">Previsualització sobre fons fosc</span>
+                            </div>
+                            {/* Controls */}
+                            <div className="flex-1 space-y-6">
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-700 mb-3">Pujar imatge del logotip</label>
+                                    <label className="flex items-center gap-3 cursor-pointer bg-acna-50 hover:bg-acna-100 border-2 border-dashed border-acna-300 rounded-xl p-6 transition-colors">
+                                        <div className="w-10 h-10 rounded-xl bg-acna-100 text-acna-600 flex items-center justify-center shrink-0">
+                                            <i data-lucide="upload" className="w-5 h-5"></i>
+                                        </div>
+                                        <div>
+                                            <div className="font-semibold text-acna-700">Seleccionar fitxer</div>
+                                            <div className="text-xs text-slate-500 mt-0.5">PNG, JPG, SVG recomanat. Fons transparent ideal per fons fosc.</div>
+                                        </div>
+                                        <input type="file" accept="image/*" className="hidden" onChange={handleFile} />
+                                    </label>
+                                </div>
+                                {logoDataUrl && (
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-2 h-2 rounded-full bg-green-500"></div>
+                                        <span className="text-sm text-green-700 font-semibold">Logotip carregat correctament — s'usarà als certificats</span>
+                                        <button onClick={() => onLogoChange(null)} className="ml-auto text-xs text-red-500 hover:text-red-700 border border-red-200 px-3 py-1 rounded-lg hover:bg-red-50 transition-colors">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                )}
+                                {!logoDataUrl && (
+                                    <div className="flex items-center gap-3 text-sm text-slate-400">
+                                        <i data-lucide="info" className="w-4 h-4"></i>
+                                        Sense logotip personalitzat s'usa el logo SVG per defecte d'ACNA.
+                                    </div>
+                                )}
+                                <div className="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                                    <div className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Previsualització sobre blanc</div>
+                                    <div className="bg-white rounded-lg p-4 flex justify-center border border-slate-200">
+                                        <AcnaLogo size={80} darkBg={false} customSrc={logoDataUrl || null} />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Helper: format date range nicely
+        function formatDateRange(startRaw, endRaw, lang = 'ca') {
+            if (!startRaw || !endRaw) return { start: startRaw, end: endRaw, formatted: `${startRaw} - ${endRaw}` };
+            const monthsES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            const monthsCA = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre'];
+            const months = lang === 'Castellà' ? monthsES : monthsCA;
+            const s = new Date(startRaw); const e = new Date(endRaw);
+            if (isNaN(s.getTime()) || isNaN(e.getTime())) return { formatted: `${startRaw} - ${endRaw}` };
+            if (s.getMonth() === e.getMonth() && s.getFullYear() === e.getFullYear()) {
+                return { formatted: `${s.getDate()} al ${e.getDate()} de ${months[e.getMonth()]} ${e.getFullYear()}` };
+            }
+            return { formatted: `${s.getDate()} ${months[s.getMonth()]} - ${e.getDate()} ${months[e.getMonth()]} ${e.getFullYear()}` };
+        }
+
+        // Helper: generate cert ID
+        function genCertId(course, studentIdx) {
+            const typeMap = { 'CAG1': 'CAG', 'CAG2': 'CAG', 'CAG3': 'CAG', 'CAS': 'CAS', 'CAP': 'CAP', 'STA1': 'STA', 'STA2': 'STA' };
+            const prefix = typeMap[course.type] || course.type;
+            const year = course.endDate ? course.endDate.substring(0, 4) : new Date().getFullYear();
+            return `${prefix}${year}/${String(studentIdx + 1).padStart(2, '0')}`;
+        }
+
+        // Course type full name map
+        const COURSE_TYPE_NAMES = {
+            'CAG1': 'Seguretat en Terreny d\'Allaus Nivell 1',
+            'CAG2': 'Seguretat en Terreny d\'Allaus Nivell 2',
+            'CAG3': 'Seguretat en Terreny d\'Allaus Nivell 3',
+            'CAS': 'Curs Avançat de Seguretat',
+            'CAP': 'Curs d\'Alta Muntanya i Prevenció',
+            'STA1': 'Seguretat en Terreny d\'Allaus Nivell 1',
+            'STA2': 'Seguretat en Terreny d\'Allaus Nivell 2',
+        };
+
+        const COURSE_TYPE_NAMES_ES = {
+            'CAG1': 'Seguridad en Terreno de Aludes Nivel 1',
+            'CAG2': 'Seguridad en Terreno de Aludes Nivel 2',
+            'CAG3': 'Seguridad en Terreno de Aludes Nivel 3',
+            'CAS': 'Curso Avanzado de Seguridad',
+            'CAP': 'Curso de Alta Montaña y Prevención',
+            'STA1': 'Seguridad en Terreno de Aludes Nivel 1',
+            'STA2': 'Seguridad en Terreno de Aludes Nivel 2',
+        };
+
+        // Single Certificate Card (print-ready)
+        function CertificateCard({ course, student, studentIdx, signerName = 'Pol Soler', signerRole, logoDataUrl = null }) {
+            const lang = course.courseLanguage || 'Català';
+            const isES = lang === 'Castellà';
+            const courseName = isES ? (COURSE_TYPE_NAMES_ES[course.type] || course.type) : (COURSE_TYPE_NAMES[course.type] || course.type);
+            const certId = genCertId(course, studentIdx);
+            const { formatted: dateStr } = formatDateRange(course.startDate, course.endDate, lang);
+            const location = [course.locationSpecific, course.locationGeneric].filter(Boolean).join(' · ');
+            const director = course.trainers?.t1 || '';
+            const subHeader = isES ? 'Certificado de Asistencia' : 'Certificat d\'Assistència';
+            const locationLabel = isES ? 'Lugar:' : 'Lloc:';
+            const dateLabel = isES ? 'Fecha:' : 'Data:';
+            const hoursLabel = isES ? 'Carga horaria:' : 'Càrrega horària:';
+            const directorLabel = 'Director/a:';
+            const assocName = isES
+                ? ['Asociación', 'Conocimiento', 'Nieve y Aludes']
+                : ['Associació', 'Coneixement', 'Neu i Allaus'];
+            const signerRoleText = signerRole || (isES ? 'Coordinador del programa de formación de ACNA' : 'Coordinador del programa de formació d\'ACNA');
+            const signerPrefix = isES ? 'Firma el presente certificado:' : 'Signa el present certificat:';
+
+            return (
+                <div style={{
+                    width: '794px', minHeight: '562px',
+                    display: 'flex', fontFamily: "'Georgia', 'Times New Roman', serif",
+                    border: '1px solid #e2e8f0', borderRadius: '4px',
+                    boxShadow: '0 4px 24px rgba(0,0,0,0.10)', overflow: 'hidden', background: 'white',
+                    pageBreakAfter: 'always'
+                }}>
+                    {/* LEFT SIDEBAR */}
+                    <div style={{
+                        width: '200px', minWidth: '200px', background: '#152535',
+                        display: 'flex', flexDirection: 'column', alignItems: 'center',
+                        padding: '32px 18px 24px 18px', position: 'relative'
+                    }}>
+                        {/* Red accent bar */}
+                        <div style={{
+                            position: 'absolute', right: '0', top: '80px', bottom: '80px',
+                            width: '6px', background: '#c0392b', borderRadius: '3px 0 0 3px'
+                        }} />
+                        {/* Logo */}
+                        <div style={{ marginBottom: '16px' }}>
+                            <AcnaLogo size={80} darkBg={true} customSrc={logoDataUrl} />
+                        </div>
+                        {/* ACNA text */}
+                        <div style={{ color: 'white', fontSize: '32px', fontWeight: '900', letterSpacing: '3px', marginBottom: '4px', fontFamily: "'Arial', sans-serif" }}>ACNA</div>
+                        <div style={{ color: '#a0b8c8', fontSize: '11px', lineHeight: '1.6', textAlign: 'center', marginBottom: 'auto' }}>
+                            {assocName[0]}<br />{assocName[1]}<br />{assocName[2]}
+                        </div>
+                        {/* Contact info at bottom */}
+                        <div style={{ marginTop: 'auto', color: '#7a9aaa', fontSize: '10px', lineHeight: '1.8', textAlign: 'center' }}>
+                            acna@acna.cat<br />www.acna.cat
+                        </div>
+                    </div>
+
+                    {/* RIGHT CONTENT */}
+                    <div style={{ flex: 1, padding: '36px 40px', display: 'flex', flexDirection: 'column' }}>
+                        {/* Sub-header */}
+                        <div style={{ fontSize: '12px', fontWeight: '700', color: '#2c3e50', letterSpacing: '0.5px', marginBottom: '6px', fontFamily: "'Arial', sans-serif" }}>
+                            {subHeader}
+                        </div>
+                        {/* Course title */}
+                        <h1 style={{ fontSize: '28px', color: '#152535', fontWeight: '400', lineHeight: '1.3', marginBottom: '4px', marginTop: 0 }}>
+                            {courseName}
+                        </h1>
+                        {/* Divider */}
+                        <div style={{ height: '2px', background: '#152535', margin: '12px 0 16px 0' }} />
+                        {/* Student name */}
+                        <div style={{ fontSize: '36px', fontWeight: '900', color: '#0d1f2d', fontFamily: "'Arial Black', 'Arial', sans-serif", marginBottom: '24px', lineHeight: 1.1 }}>
+                            {student.name}
+                        </div>
+
+                        {/* Details grid */}
+                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 24px', marginBottom: '24px' }}>
+                            <div>
+                                <div style={{ fontSize: '11px', fontWeight: '700', color: '#2980b9', marginBottom: '2px' }}>{locationLabel}</div>
+                                <div style={{ fontSize: '14px', color: '#1a2533', fontWeight: '400', lineHeight: '1.5' }}>{location}</div>
+                            </div>
+                            <div>
+                                <div style={{ fontSize: '11px', fontWeight: '700', color: '#2980b9', marginBottom: '2px' }}>{dateLabel}</div>
+                                <div style={{ fontSize: '14px', color: '#1a2533', fontWeight: '700', lineHeight: '1.5' }}>{dateStr}</div>
+                            </div>
+                            <div style={{ marginTop: '8px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: '700', color: '#2980b9', marginBottom: '2px' }}>{hoursLabel}</div>
+                                <div style={{ fontSize: '14px', color: '#1a2533', fontWeight: '700' }}>18h</div>
+                            </div>
+                            <div style={{ marginTop: '8px' }}>
+                                <div style={{ fontSize: '11px', fontWeight: '700', color: '#2980b9', marginBottom: '2px' }}>{directorLabel}</div>
+                                <div style={{ fontSize: '14px', color: '#1a2533', fontWeight: '700' }}>{director}</div>
+                            </div>
+                        </div>
+
+                        {/* Divider */}
+                        <div style={{ height: '1px', background: '#c8d8e0', margin: '0 0 16px 0' }} />
+
+                        {/* Signature section */}
+                        <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between' }}>
+                            <div style={{ fontSize: '12px', color: '#2c3e50', lineHeight: '1.7' }}>
+                                <span>{signerPrefix} <strong>{signerName}</strong></span><br />
+                                <span style={{ color: '#555' }}>{signerRoleText}</span>
+                            </div>
+                            {/* Signature placeholder - stylized cursive line */}
+                            <div style={{ textAlign: 'center', marginLeft: '20px' }}>
+                                <svg width="120" height="48" viewBox="0 0 120 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M10 34 Q30 10 50 28 Q60 38 70 24 Q80 12 90 26 Q100 38 110 30" stroke="#2c3e50" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+                                    <path d="M8 38 Q40 32 80 36 Q95 37 112 34" stroke="#2c3e50" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.4" />
+                                </svg>
+                            </div>
+                        </div>
+
+                        {/* Certificate ID */}
+                        <div style={{ marginTop: '12px', fontSize: '12px', fontWeight: '800', color: '#2980b9', letterSpacing: '0.5px' }}>
+                            ID {isES ? 'CERTIFICADO' : 'CERTIFICAT'}: {certId}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function CoursePreview({ course, onBack, logoDataUrl = null }) {
+            useLucideIcons([]);
+            if (!course) return null;
+
+            return (
+                <div className="animate-fade-in pb-12">
+                    <div className="flex gap-3 mb-6 items-center">
+                        <button onClick={onBack} className="text-slate-500 hover:text-slate-800 font-medium flex items-center gap-2 transition-colors bg-white px-4 py-2 rounded-lg border border-slate-200 shadow-sm text-sm">
+                            <i data-lucide="arrow-left" className="w-4 h-4"></i> Tornar
+                        </button>
+                        <button onClick={() => window.print()} className="text-white font-medium flex items-center gap-2 transition-colors bg-acna-600 hover:bg-acna-700 px-4 py-2 rounded-lg shadow-sm text-sm">
+                            <i data-lucide="printer" className="w-4 h-4"></i> Imprimir / Guardar PDF
+                        </button>
+                        <span className="text-sm text-slate-500 ml-2">{course.students.length} certificat(s) — un per alumne</span>
+                    </div>
+
+                    {/* PRINT AREA */}
+                    <div id="print-area" className="space-y-10">
+                        {course.students.map((stu, i) => (
+                            <CertificateCard
+                                key={stu.id || i}
+                                course={course}
+                                student={stu}
+                                studentIdx={i}
+                                logoDataUrl={logoDataUrl}
+                            />
+                        ))}
+                    </div>
+
+                    <style>{`
+                        @media print {
+                            body * { visibility: hidden; }
+                            #print-area, #print-area * { visibility: visible; }
+                            #print-area {
+                                position: absolute;
+                                left: 0;
+                                top: 0;
+                                width: 100%;
+                            }
+                            #print-area > div { page-break-after: always; margin: 0; }
+                        }
+                    `}</style>
+                </div>
+            );
+        }
+
+        function MaterialOrders({ orders, onSave }) {
+            const [item, setItem] = useState('Manual ACNA Alaus');
+            const [quantity, setQuantity] = useState(1);
+            const [name, setName] = useState('');
+            const [surname, setSurname] = useState('');
+            const [email, setEmail] = useState('');
+            const [phone, setPhone] = useState('');
+            const [address, setAddress] = useState('');
+
+            useLucideIcons([orders]);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                if (!address || !name || !surname || !email) return alert('Introdueix totes les dades obligatòries');
+
+                const subject = encodeURIComponent(`Comanda de Material Professorat - ${item}`);
+                const body = encodeURIComponent(`Hola Formació,\n\nSol·licito el següent material actuant com a professor/a de l'ACNA:\n\nMaterial: ${quantity} x ${item}\n\nDades d'enviament:\nNom i Cognoms: ${name} ${surname}\nCorreu: ${email}\nTelèfon: ${phone || 'No indicat'}\nAdreça completa:\n${address}\n\nMerci,\nSalutacions.`);
+
+                window.location.href = `mailto:formacio@acna.cat?cc=${email}&subject=${subject}&body=${body}`;
+
+                onSave({ id: Date.now(), item, quantity, name, surname, email, phone, address, date: new Date().toLocaleDateString(), status: 'Pendent Envio' });
+                setQuantity(1); setAddress(''); setName(''); setSurname(''); setEmail(''); setPhone('');
+            };
+
+            return (
+                <div className="animate-fade-in max-w-5xl mx-auto">
+                    <header className="mb-8 flex items-end justify-between">
+                        <div>
+                            <h2 className="text-3xl font-bold text-slate-800">Comandes de Material</h2>
+                            <p className="text-slate-500 mt-2">Demanar manuals, dossiers i altre material didàctic a formacio@acna.cat.</p>
+                        </div>
+                    </header>
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-1 border border-slate-200 bg-white rounded-2xl p-6 shadow-sm h-max relative overflow-hidden">
+                            <div className="absolute top-0 inset-x-0 h-1 bg-indigo-500"></div>
+                            <h3 className="font-semibold text-lg text-slate-800 mb-6 flex items-center gap-2">
+                                <i data-lucide="shopping-cart" className="w-5 h-5 text-indigo-500"></i>
+                                Nova Comanda
+                            </h3>
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                <div>
+                                    <label className="text-sm font-semibold text-slate-700 block mb-1.5">Material disponible</label>
+                                    <select value={item} onChange={(e) => setItem(e.target.value)} className="w-full border border-slate-300 bg-slate-50 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow">
+                                        <option value="Manual ACNA Alaus">Manual ACNA Alaus</option>
+                                        <option value="Tríptic Seguretat">Tríptic Seguretat</option>
+                                        <option value="Adhesius ACNA">Adhesius ACNA</option>
+                                        <option value="Targetes Niu d'Abella">Targetes Niu d'Abella</option>
+                                    </select>
+                                </div>
+                                <div className="flex gap-4 items-end">
+                                    <div className="flex-1">
+                                        <label className="text-sm font-semibold text-slate-700 block mb-1.5">Quantitat</label>
+                                        <input type="number" min="1" max="99" value={quantity} onChange={(e) => setQuantity(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow text-center font-bold text-slate-700" />
+                                    </div>
+                                    <div className="text-sm font-medium text-slate-400 mb-2">unitats</div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="text-sm font-semibold text-slate-700 block mb-1.5">Nom <span className="text-red-500">*</span></label>
+                                        <input required type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="El teu nom" className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow text-sm" />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-semibold text-slate-700 block mb-1.5">Cognoms <span className="text-red-500">*</span></label>
+                                        <input required type="text" value={surname} onChange={(e) => setSurname(e.target.value)} placeholder="Els teus cognoms" className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow text-sm" />
+                                    </div>
+                                </div>
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="text-sm font-semibold text-slate-700 block mb-1.5">Correu E. <span className="text-red-500">*</span></label>
+                                        <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nom@exemple.com" className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow text-sm" />
+                                    </div>
+                                    <div>
+                                        <label className="text-sm font-semibold text-slate-700 block mb-1.5">Mòbil</label>
+                                        <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Telèfon opcional" className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow text-sm" />
+                                    </div>
+                                </div>
+                                <div>
+                                    <label className="text-sm font-semibold text-slate-700 block mb-1.5">Adreça d'enviament <span className="text-red-500">*</span></label>
+                                    <textarea required rows="3" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Adreça completa per rebre el paquet..." className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-indigo-500 transition-shadow text-sm"></textarea>
+                                </div>
+                                <button type="submit" className="w-full bg-slate-900 text-white font-medium py-3 rounded-xl hover:bg-slate-800 transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 mt-4 group">
+                                    <i data-lucide="mail" className="w-5 h-5 text-slate-300 group-hover:text-white transition-colors"></i> Enviar Comanda
+                                </button>
+                            </form>
+                        </div>
+                        <div className="lg:col-span-2 border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                            <div className="px-6 py-5 border-b border-slate-100 bg-slate-50 flex justify-between items-center">
+                                <div className="flex items-center gap-3">
+                                    <div className="p-2 bg-indigo-100 text-indigo-600 rounded-lg">
+                                        <i data-lucide="history" className="w-5 h-5"></i>
+                                    </div>
+                                    <h3 className="font-semibold text-lg text-slate-800">El teu històric</h3>
+                                </div>
+                            </div>
+                            <div className="flex-1 overflow-x-auto">
+                                {orders.length === 0 ? (
+                                    <div className="h-full flex flex-col items-center justify-center p-12 text-slate-500">
+                                        <div className="w-16 h-16 bg-slate-50 rounded-full flex justify-center items-center mb-4">
+                                            <i data-lucide="package-open" className="w-8 h-8 text-slate-300"></i>
+                                        </div>
+                                        <p className="font-medium text-slate-600">No tens cap comanda</p>
+                                        <p className="text-sm text-slate-400">Utilitza el formulari de l'esquerra per sol·licitar material.</p>
+                                    </div>
+                                ) : (
+                                    <table className="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr className="bg-white border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                                <th className="px-6 py-4">Data</th>
+                                                <th className="px-6 py-4">Material requerit</th>
+                                                <th className="px-6 py-4 text-center">Quantitat</th>
+                                                <th className="px-6 py-4 text-right">Estat</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-slate-50/30">
+                                            {orders.map(o => (
+                                                <tr key={o.id} className="border-b border-slate-100 last:border-none hover:bg-white transition-colors">
+                                                    <td className="px-6 py-4 text-sm font-medium text-slate-500 whitespace-nowrap">{o.date}</td>
+                                                    <td className="px-6 py-4 text-slate-800 font-semibold">{o.item}</td>
+                                                    <td className="px-6 py-4 text-center">
+                                                        <span className="inline-block bg-slate-100 text-slate-700 px-3 py-1 rounded-md text-sm font-bold border border-slate-200">{o.quantity}</span>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-right">
+                                                        <span className="inline-block px-3 py-1.5 bg-yellow-100/50 text-yellow-700 border border-yellow-200 rounded-full text-xs font-bold whitespace-nowrap shadow-sm">
+                                                            {o.status}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        }
+
+        function Incidents({ incidents, onSave }) {
+            const [date, setDate] = useState('');
+            const [location, setLocation] = useState('');
+            const [description, setDescription] = useState('');
+
+            useLucideIcons([incidents]);
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                onSave({ id: Date.now(), date, location, description, status: 'Registrat' });
+                alert('Incidència reportada amb èxit.');
+                setDate(''); setLocation(''); setDescription('');
+            };
+
+            return (
+                <div className="animate-fade-in max-w-5xl mx-auto">
+                    <header className="mb-8">
+                        <h2 className="text-3xl font-bold text-slate-800">Tancament de Curs i Incidències</h2>
+                        <p className="text-slate-500 mt-2">Enllaços oficials per tancar la formació i registre d'accidents.</p>
+                    </header>
+
+                    {/* ENLLAÇOS GLOBALS */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10 block">
+                        <a href="https://forms.gle/nhS2wVjrLubauFUS8" target="_blank" className="bg-white border border-acna-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all flex items-center gap-5 group">
+                            <div className="w-14 h-14 rounded-full bg-acna-50 flex items-center justify-center text-acna-600 group-hover:bg-acna-600 group-hover:text-white transition-colors shrink-0">
+                                <i data-lucide="file-spreadsheet" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-800 group-hover:text-acna-700 transition-colors">Formulari Post-Curs</h3>
+                                <p className="text-sm text-slate-500 mt-1">Exclusiu pel professorat 24/25. Important omplir-lo en tancar.</p>
+                            </div>
+                        </a>
+                        <a href="https://www.dropbox.com/scl/fo/ex9hum6qwmri23pb5pajt/AJ.b_b2k5iZsheMst8CX-Ato?rlkey=t40v9gmc7s8epz48ara6urzat&dl=0" target="_blank" className="bg-white border border-blue-200 p-6 rounded-2xl shadow-sm hover:shadow-md transition-all flex items-center gap-5 group">
+                            <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 group-hover:bg-blue-600 group-hover:text-white transition-colors shrink-0">
+                                <i data-lucide="folder-open" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <h3 className="text-lg font-bold text-slate-800 group-hover:text-blue-700 transition-colors">Carpeta Dropbox Fotos</h3>
+                                <p className="text-sm text-slate-500 mt-1">Comparteix o envia les imatges del curs realitzat.</p>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div className="lg:col-span-1 border border-red-200 bg-white rounded-2xl p-6 shadow-sm h-max relative overflow-hidden">
+                            <div className="absolute top-0 inset-x-0 h-1 bg-red-600"></div>
+                            <h3 className="font-semibold text-lg text-slate-800 mb-6 flex items-center gap-2 text-red-600">
+                                <i data-lucide="alert-octagon" className="w-5 h-5"></i>
+                                Reportar
+                            </h3>
+                            <form onSubmit={handleSubmit} className="space-y-5">
+                                <div>
+                                    <label className="text-sm font-semibold text-slate-700 block mb-1.5">Data de l'incident</label>
+                                    <input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-red-500 transition-shadow text-slate-700" />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-semibold text-slate-700 block mb-1.5">Lloc (Santuari, Refugi, Cotxe)</label>
+                                    <input required type="text" placeholder="On ha passat" value={location} onChange={(e) => setLocation(e.target.value)} className="w-full border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-red-500 transition-shadow text-slate-700 placeholder-slate-400" />
+                                </div>
+                                <div>
+                                    <label className="text-sm font-semibold text-slate-700 block mb-1.5">Descripció detallada del succeït</label>
+                                    <textarea required rows="4" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Explica què ha succeït amb el màxim de detalls..." className="w-full border border-slate-300 rounded-lg p-3 outline-none focus:ring-2 focus:ring-red-500 transition-shadow text-sm text-slate-700 placeholder-slate-400"></textarea>
+                                </div>
+                                <button type="submit" className="w-full bg-red-600 text-white font-medium py-3 rounded-xl hover:bg-red-700 transition shadow-md hover:shadow-lg flex items-center justify-center gap-2 mt-2">
+                                    <i data-lucide="shield-alert" className="w-5 h-5"></i> Enviar Report
+                                </button>
+                            </form>
+                        </div>
+                        <div className="lg:col-span-2 border border-slate-200 bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col">
+                            <div className="px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center gap-3">
+                                <div className="p-2 bg-slate-200/50 text-slate-600 rounded-lg">
+                                    <i data-lucide="file-text" className="w-5 h-5"></i>
+                                </div>
+                                <h3 className="font-semibold text-lg text-slate-800">Registres</h3>
+                            </div>
+                            <div className="flex-1 bg-slate-50/20">
+                                {incidents.length === 0 ? (
+                                    <div className="p-12 text-center text-slate-500 h-full flex flex-col justify-center items-center">
+                                        <i data-lucide="check-circle-2" className="w-12 h-12 text-green-400 mb-3 opacity-50"></i>
+                                        <p className="font-medium text-slate-600">Cap incidència reportada</p>
+                                        <p className="text-sm text-slate-400 mt-1">Tot en ordre i segur.</p>
+                                    </div>
+                                ) : (
+                                    <div className="p-6 space-y-4">
+                                        {incidents.map(inc => (
+                                            <div key={inc.id} className="border border-slate-200 bg-white shadow-sm rounded-xl p-5 flex gap-5 hover:border-red-200 transition-colors">
+                                                <div className="w-12 h-12 rounded-full bg-red-50 border border-red-100 text-red-500 flex items-center justify-center shrink-0">
+                                                    <i data-lucide="alert-triangle" className="w-6 h-6"></i>
+                                                </div>
+                                                <div className="flex-1">
+                                                    <div className="flex justify-between items-start mb-2">
+                                                        <div className="flex gap-3 items-center">
+                                                            <span className="font-bold text-slate-800 text-lg leading-none">{inc.location}</span>
+                                                            <span className="text-sm text-slate-400 font-medium">{inc.date}</span>
+                                                        </div>
+                                                        <span className="inline-block px-2.5 py-1 bg-blue-50 border border-blue-200 text-blue-700 rounded-md text-[11px] font-extrabold uppercase tracking-wide">
+                                                            {inc.status}
+                                                        </span>
+                                                    </div>
+                                                    <p className="text-slate-600 text-sm leading-relaxed bg-slate-50 p-3 rounded-lg border border-slate-100">{inc.description}</p>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        }
+
+        function AdminPanel({ courses, orders, setOrders }) {
+            useLucideIcons([courses, orders]);
+
+            // Càlcul d'estoc lliurat als alumnes als cursos tancats
+            // Comptem quantes vegades apareix cada idioma al `materialLanguage`
+            const materialGivenByLanguage = courses.reduce((acc, course) => {
+                course.students.forEach(stu => {
+                    const lang = stu.materialLanguage;
+                    if (lang) {
+                        acc[lang] = (acc[lang] || 0) + 1;
+                    }
+                });
+                return acc;
+            }, {});
+
+            const totalGiven = Object.values(materialGivenByLanguage).reduce((a, b) => a + b, 0);
+
+            // Càlcul global demanat i per professor
+            const professorBalance = {};
+            // Registrem el que dona als alumnes
+            courses.forEach(course => {
+                const prof = course.trainers.t1;
+                if (!professorBalance[prof]) professorBalance[prof] = { given: 0, ordered: 0 };
+                professorBalance[prof].given += course.students.filter(s => s.materialLanguage).length;
+            });
+
+            let totalOrdered = 0;
+            // Registrem el que ha demanat a Formació
+            orders.forEach(order => {
+                if (order.status !== 'Rebutjada') {
+                    totalOrdered += parseInt(order.quantity);
+                }
+                const prof = `${order.name} ${order.surname}`.trim();
+                // Si la comanda s'ha fet anònima (abans v1) el nom podria faltar, ho imputem a "Desconegut"
+                const assignProf = prof || 'Altre';
+                if (!professorBalance[assignProf]) professorBalance[assignProf] = { given: 0, ordered: 0 };
+                professorBalance[assignProf].ordered += parseInt(order.quantity);
+            });
+
+            const handleAcceptOrder = (id) => {
+                if (confirm('Marcar com a "Acceptada/Enviada"?')) {
+                    setOrders(orders.map(o => o.id === id ? { ...o, status: 'Enviada' } : o));
+                }
+            };
+
+            const handleRejectOrder = (id) => {
+                if (confirm('Marcar com a "Rebutjada/Cancel·lada"?')) {
+                    setOrders(orders.map(o => o.id === id ? { ...o, status: 'Rebutjada' } : o));
+                }
+            };
+
+            return (
+                <div className="animate-fade-in max-w-7xl mx-auto pb-12">
+                    <header className="mb-8 flex flex-col md:flex-row gap-4 justify-between md:items-end">
+                        <div>
+                            <h2 className="text-3xl font-bold text-slate-800 flex items-center gap-3">
+                                <i data-lucide="shield" className="w-8 h-8 text-acna-600"></i>
+                                Portal d'Administració
+                            </h2>
+                            <p className="text-slate-500 mt-2">Accés restringit per a formacio@acna.cat. Control d'estoc, gestió de comandes de material didàctic i balanç de professors.</p>
+                        </div>
+                    </header>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+                        {/* KPI 1 */}
+                        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-5">
+                            <div className="w-14 h-14 rounded-full bg-indigo-50 border border-indigo-100 flex justify-center items-center text-indigo-600 shrink-0">
+                                <i data-lucide="book-copy" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Manuals Demanats</div>
+                                <div className="text-3xl font-black text-slate-800">{totalOrdered}</div>
+                                <div className="text-sm font-medium text-slate-500 mt-0.5">Sol·licitats a formació</div>
+                            </div>
+                        </div>
+
+                        {/* KPI 2 */}
+                        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-5">
+                            <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-100 flex justify-center items-center text-emerald-600 shrink-0">
+                                <i data-lucide="users" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Manuals Lliurats</div>
+                                <div className="text-3xl font-black text-slate-800">{totalGiven}</div>
+                                <div className="text-sm font-medium text-slate-500 mt-0.5">Certificats als cursos</div>
+                            </div>
+                        </div>
+
+                        {/* KPI 3 */}
+                        <div className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex items-center gap-5">
+                            <div className="w-14 h-14 rounded-full bg-amber-50 border border-amber-100 flex justify-center items-center text-amber-600 shrink-0">
+                                <i data-lucide="scale" className="w-7 h-7"></i>
+                            </div>
+                            <div>
+                                <div className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Decalatge Global</div>
+                                <div className={`text-3xl font-black ${totalOrdered - totalGiven > 0 ? 'text-amber-600' : 'text-slate-800'}`}>{totalOrdered - totalGiven}</div>
+                                <div className="text-sm font-medium text-slate-500 mt-0.5">Manuals no justificats (stock profes)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        {/* Llistat de Comandes */}
+                        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col">
+                            <div className="px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center gap-3">
+                                <i data-lucide="package-open" className="w-5 h-5 text-indigo-500"></i>
+                                <h3 className="font-semibold text-lg text-slate-800">Gestió de Comandes</h3>
+                            </div>
+                            <div className="p-0 overflow-x-auto flex-1">
+                                {orders.length === 0 ? (
+                                    <div className="p-8 text-center text-slate-500">Cap comanda registrada al sistema.</div>
+                                ) : (
+                                    <table className="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr className="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                                                <th className="px-6 py-4">Data i Prof.</th>
+                                                <th className="px-6 py-4">Comanda</th>
+                                                <th className="px-6 py-4 text-center">Qty</th>
+                                                <th className="px-6 py-4 text-center">Accions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {orders.map(o => (
+                                                <tr key={o.id} className="border-b border-slate-100 hover:bg-slate-50 transition-colors group">
+                                                    <td className="px-6 py-4">
+                                                        <div className="text-sm font-bold text-slate-800">{o.name} {o.surname}</div>
+                                                        <div className="text-xs text-slate-500">{o.date}</div>
+                                                    </td>
+                                                    <td className="px-6 py-4 text-sm text-slate-700">{o.item}</td>
+                                                    <td className="px-6 py-4 text-center font-bold">{o.quantity}</td>
+                                                    <td className="px-6 py-4 text-center">
+                                                        {o.status === 'Pendent Envio' ? (
+                                                            <div className="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                                                <button onClick={() => handleAcceptOrder(o.id)} className="p-1.5 bg-green-100 text-green-700 rounded hover:bg-green-200" title="Acceptar / Enviar">
+                                                                    <i data-lucide="check" className="w-4 h-4"></i>
+                                                                </button>
+                                                                <button onClick={() => handleRejectOrder(o.id)} className="p-1.5 bg-red-100 text-red-700 rounded hover:bg-red-200" title="Rebutjar">
+                                                                    <i data-lucide="x" className="w-4 h-4"></i>
+                                                                </button>
+                                                            </div>
+                                                        ) : (
+                                                            <span className={`inline-block px-2 py-1 text-[11px] font-bold uppercase rounded border ${o.status === 'Enviada' ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'
+                                                                }`}>{o.status}</span>
+                                                        )}
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                )}
+                            </div>
+                        </div>
+
+                        {/* Balanç per professor i per idioma */}
+                        <div className="space-y-8">
+                            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm text-slate-800 p-6 relative overflow-hidden">
+                                <div className="absolute top-0 right-0 p-4 opacity-5 pointer-events-none">
+                                    <i data-lucide="languages" className="w-32 h-32"></i>
+                                </div>
+                                <h3 className="font-semibold text-lg text-slate-800 mb-4 flex items-center gap-2">
+                                    <i data-lucide="pie-chart" className="w-5 h-5 text-acna-600"></i>
+                                    Idiomes lliurats globalment
+                                </h3>
+
+                                {Object.keys(materialGivenByLanguage).length === 0 ? (
+                                    <div className="text-sm text-slate-500">Encara no s'ha lliurat cap curs.</div>
+                                ) : (
+                                    <div className="grid grid-cols-2 gap-4">
+                                        {Object.entries(materialGivenByLanguage).map(([lang, count]) => (
+                                            <div key={lang} className="flex justify-between items-center bg-slate-50 border border-slate-100 p-3 rounded-lg">
+                                                <span className="font-medium text-slate-700">{lang}</span>
+                                                <span className="font-black text-acna-700 bg-acna-100 px-2 py-0.5 rounded text-sm">{count}</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm text-slate-800 overflow-hidden">
+                                <div className="px-6 py-5 border-b border-slate-100 bg-slate-50 flex items-center gap-3">
+                                    <i data-lucide="list-checks" className="w-5 h-5 text-emerald-600"></i>
+                                    <h3 className="font-semibold text-lg text-slate-800">Balanç per Professor</h3>
+                                </div>
+                                <div className="p-0 max-h-80 overflow-y-auto">
+                                    <table className="w-full text-left border-collapse">
+                                        <thead>
+                                            <tr className="bg-white border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                                <th className="px-6 py-3">Professor/a</th>
+                                                <th className="px-6 py-3 text-center">Demanats</th>
+                                                <th className="px-6 py-3 text-center">Lliurats</th>
+                                                <th className="px-6 py-3 text-right">Saldo</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="bg-slate-50/30">
+                                            {Object.entries(professorBalance).map(([prof, stats]) => (
+                                                <tr key={prof} className="border-b border-slate-100">
+                                                    <td className="px-6 py-3 text-sm font-semibold">{prof}</td>
+                                                    <td className="px-6 py-3 text-center text-sm">{stats.ordered}</td>
+                                                    <td className="px-6 py-3 text-center text-sm">{stats.given}</td>
+                                                    <td className="px-6 py-3 text-right">
+                                                        <span className={`inline-block font-bold text-sm ${stats.ordered - stats.given > 0 ? 'text-amber-600' : 'text-slate-400'}`}>
+                                                            {stats.ordered - stats.given > 0 ? `+${stats.ordered - stats.given}` : 'Equilibrat'}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                            ))}
+                                            {Object.keys(professorBalance).length === 0 && (
+                                                <tr><td colSpan="4" className="text-center p-4 text-sm text-slate-400">Cap professor enregistrat encara...</td></tr>
+                                            )}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )
+        }
+
+        function App() {
+            const [currentView, setCurrentView] = useState('dashboard');
+            const [selectedCourse, setSelectedCourse] = useState(null);
+            const [courses, setCourses] = useState([]); // Array per emmagatzemar la llista de cursos guardats
+            const [orders, setOrders] = useState([]); // Array per material
+            const [incidents, setIncidents] = useState([]); // Array per accidents
+            const [logoDataUrl, setLogoDataUrl] = useState(null); // Logo personalitzat
+
+            useLucideIcons([currentView]);
+
+            const handleSaveCourse = (savedCourse) => {
+                const isExisting = courses.some(c => c.id === savedCourse.id);
+                if (isExisting) {
+                    setCourses(courses.map(c => c.id === savedCourse.id ? savedCourse : c));
+                } else {
+                    setCourses([...courses, savedCourse]);
+                }
+                setCurrentView('dashboard');
+                setSelectedCourse(null);
+            };
+
+            const renderView = () => {
+                switch (currentView) {
+                    case 'dashboard':
+                        return <Dashboard
+                            courses={courses}
+                            onEditCourse={(c) => { setSelectedCourse(c); setCurrentView('edit-course'); }}
+                            onPreviewCourse={(c) => { setSelectedCourse(c); setCurrentView('preview-course'); }}
+                        />;
+                    case 'certificates':
+                        return <Certificates onSave={handleSaveCourse} />;
+                    case 'edit-course':
+                        return <Certificates onSave={handleSaveCourse} initialData={selectedCourse} />;
+                    case 'preview-course':
+                        return <CoursePreview course={selectedCourse} onBack={() => { setSelectedCourse(null); setCurrentView('dashboard'); }} logoDataUrl={logoDataUrl} />;
+                    case 'logo':
+                        return <LogoSettings logoDataUrl={logoDataUrl} onLogoChange={setLogoDataUrl} />;
+                    case 'material':
+                        return <MaterialOrders orders={orders} onSave={(o) => setOrders([...orders, o])} />;
+                    case 'incidents':
+                        return <Incidents incidents={incidents} onSave={(i) => setIncidents([...incidents, i])} />;
+                    case 'admin':
+                        return <AdminPanel courses={courses} orders={orders} setOrders={setOrders} />;
+                    default:
+                        return <Dashboard
+                            courses={courses}
+                            onEditCourse={(c) => { setSelectedCourse(c); setCurrentView('edit-course'); }}
+                            onPreviewCourse={(c) => { setSelectedCourse(c); setCurrentView('preview-course'); }}
+                        />;
+                }
+            };
+
+            return (
+                <div className="flex h-screen overflow-hidden bg-slate-50">
+                    {/* Sidebar */}
+                    <aside className="w-64 bg-slate-900 border-r border-slate-800 flex flex-col shadow-xl z-10 relative">
+                        <div className="p-6 flex items-center gap-3">
+                            <AcnaLogo size={40} darkBg={true} />
+                            <div>
+                                <h1 className="text-xl font-bold text-white tracking-tight">ACNA</h1>
+                                <p className="text-slate-400 text-xs font-medium uppercase tracking-wider mt-0.5">Professorat</p>
+                            </div>
+                        </div>
+
+                        <div className="px-4 py-2">
+                            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 px-2">Menú principal</div>
+                            <nav className="space-y-1.5">
+                                <NavItem icon="layout-dashboard" label="El meu espai" active={currentView === 'dashboard'} onClick={() => { setCurrentView('dashboard'); setSelectedCourse(null); }} />
+                                <NavItem icon="award" label="Certificats i Cursos" active={currentView === 'certificates'} onClick={() => { setCurrentView('certificates'); setSelectedCourse(null); }} />
+                                <NavItem icon="package" label="Comandes Material" active={currentView === 'material'} onClick={() => { setCurrentView('material'); setSelectedCourse(null); }} />
+                                <NavItem icon="image" label="Logotip" active={currentView === 'logo'} onClick={() => { setCurrentView('logo'); setSelectedCourse(null); }} />
+                            </nav>
+                        </div>
+
+                        <div className="px-4 mt-8">
+                            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 px-2">Suport</div>
+                            <nav className="space-y-1.5">
+                                <NavItem icon="alert-triangle" label="Tancament d'Incidències" active={currentView === 'incidents'} onClick={() => setCurrentView('incidents')} />
+                            </nav>
+                        </div>
+
+                        <div className="px-4 mt-8">
+                            <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 px-2">Administració Org.</div>
+                            <nav className="space-y-1.5">
+                                <NavItem icon="shield" label="Portal Formació" active={currentView === 'admin'} onClick={() => setCurrentView('admin')} />
+                            </nav>
+                        </div>
+
+                        <div className="mt-auto p-4 border-t border-slate-800">
+                            <div className="flex items-center gap-3 px-2 py-2 group cursor-pointer">
+                                <div className="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold text-white group-hover:bg-slate-600 transition-colors shadow-sm border border-slate-600">
+                                    <i data-lucide="user" className="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <div className="text-sm font-semibold text-white">Professor/a</div>
+                                    <div className="text-xs text-slate-400">formador@acna.cat</div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Main content */}
+                    <main className="flex-1 overflow-y-auto w-full relative">
+                        <div className="absolute top-0 inset-x-0 h-48 bg-gradient-to-b from-blue-50 to-transparent -z-10"></div>
+                        <div className="p-8 pb-32">
+                            {renderView()}
+                        </div>
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+
+</html>
